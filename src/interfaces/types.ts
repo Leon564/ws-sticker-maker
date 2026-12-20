@@ -31,6 +31,25 @@ export type Message = {
   sticker: Buffer;
 };
 
+export type SoundOptions = {
+  /** seconds of audio to keep, capped at 30 (default 10, as in video stickers) */
+  duration?: number;
+  /** Opus bitrate in kbps (default 64) */
+  bitrate?: number;
+};
+
+export type StickerWithSound = {
+  sticker: Buffer;
+  /** Ogg Opus audio, or null when the input is not a video or has no audio */
+  sound: Buffer | null;
+};
+
+/** Baileys' sticker-with-sound content: `sound` is left out when there is none */
+export type MessageWithSound = {
+  sticker: Buffer;
+  sound?: Buffer;
+};
+
 export type Metadata = IstickerConfig | IStickerOptions;
 
 export interface IRawMetadata {

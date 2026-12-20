@@ -3,3 +3,5 @@ export default Sticker;
 export { createSticker };
 export * from "./internal/metadata/stickertTypes";
 export * from "./tools/convertImage";
+export { extractSound } from "./internal/extractSound";
+export * from "./interfaces/types";

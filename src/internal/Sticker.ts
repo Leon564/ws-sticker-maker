@@ -2,15 +2,20 @@ import {
   Background,
   Categories,
   IStickerOptions,
-  Message
+  Message,
+  MessageWithSound,
+  StickerWithSound
 } from '../interfaces/types'
 import { StickerTypes } from './metadata/stickertTypes'
 import { writeFile } from 'fs-extra'
 import converter from './converter'
+import extractSound from './extractSound'
+import { getFileType } from '../tools/utils'
 
 export class Sticker {
   private Metadata: IStickerOptions
   private sticker: Buffer | undefined
+  private sound: Buffer | null | undefined
 
   constructor (options?: IStickerOptions | string | Buffer) {
     if (typeof options === 'string' || options instanceof Buffer) {
@@ -117,6 +122,26 @@ export class Sticker {
   public toBuffer = async () => {
     if (this.sticker) return this.sticker
     return await this.build()
+  }
+
+  /** The sticker plus its input video's audio as Ogg Opus (null when there is none) */
+  public toBufferWithSound = async (): Promise<StickerWithSound> => {
+    const sticker = await this.build()
+    if (this.sound === undefined) {
+      // build() has already downloaded a URL input into Metadata.image
+      const { image, duration } = this.Metadata
+      const { mime } = await getFileType(image!)
+      this.sound = mime.startsWith('video/')
+        ? await extractSound(image!, { duration })
+        : null
+    }
+    return { sticker, sound: this.sound }
+  }
+
+  /** Baileys content for a sticker with sound: `{ sticker, sound }` */
+  public toMessageWithSound = async (): Promise<MessageWithSound> => {
+    const { sticker, sound } = await this.toBufferWithSound()
+    return sound ? { sticker, sound } : { sticker }
   }
 
   public toFile = async (path?: string): Promise<void> => {

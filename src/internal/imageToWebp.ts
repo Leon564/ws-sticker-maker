@@ -2,8 +2,6 @@ import sharp from "sharp";
 import videoToWebp from "./videoToWebp";
 import { StickerTypes } from "./metadata/stickertTypes";
 import { IConvertOptions, IStickerOptions } from "../interfaces/types";
-import { writeFileSync } from "fs";
-import { getFileType } from "../tools/utils";
 
 const imageToWebp = async (options: IConvertOptions): Promise<Buffer> => {
   if (options.isAnimated && options?.fileMimeType?.includes("webp"))
@@ -44,12 +42,6 @@ const imageToWebp = async (options: IConvertOptions): Promise<Buffer> => {
     animated: options.isAnimated ?? false,
   }).toFormat("webp");
 
-  writeFileSync("test.webp", options.image as Buffer);
-  const { ext, mime } = await getFileType(options.image!);
-  console.log(ext, mime);
-  //img.toFile('test.webp')
-  //const { size } = options;
-
   if (options.type === "crop")
     img.resize(size, size, {
       fit: sharp.fit.cover,
@@ -78,14 +70,6 @@ const imageToWebp = async (options: IConvertOptions): Promise<Buffer> => {
       }
       ]);
   }
-
-  await img
-    .webp({
-      effort: options.effort || 0,
-      quality: options.quality ?? 50,
-      lossless: false,
-    })
-    .toFile("test2.webp");
 
   return await img
     .webp({

@@ -1,6 +1,6 @@
 {
   "name": "ws-sticker-maker",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "main": "dist",
   "description": "Sticker Maker for WhatsApp",
   "types": "dist",

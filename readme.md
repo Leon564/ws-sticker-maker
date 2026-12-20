@@ -65,6 +65,20 @@ const StkBuffer = await new Sticker("image.jpg")
   .setId("123456")
   .setType(stickerTypes.CIRCLE) //the image is cropped in a circular shape, a background can be set or it is transparent by default (in animated stickers it may not have the expected effect)
   .toBuffer();
+
+//Sticker with sound (from a video that has an audio track)
+const { sticker, sound } = await new Sticker("video.mp4")
+  .setAuthor("me")
+  .setPack("random")
+  .setDuration(10) //the sound is cut to the same length as the sticker (at most 30 seconds)
+  .toBufferWithSound(); // sound is an Ogg Opus Buffer, or null when the input is not a video or has no audio
+
+//Baileys content for a sticker with sound: { sticker, sound } ({ sticker } when there is no sound)
+await sock.sendMessage(jid, await new Sticker("video.mp4").toMessageWithSound());
+
+//Only the audio, as Ogg Opus
+import { extractSound } from 'ws-sticker-maker';
+const soundBuffer = await extractSound("video.mp4", { duration: 10 });
 ```
 
 ***
